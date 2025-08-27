@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./banking-app-using-spring-boot
+    container_name: banking-backend
+    ports:
+      - "8080:8080"   # expose backend to host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build: ./banking-frontend
+    container_name: banking-frontend
+    ports:
+      - "80:80"       # map frontend to host
+    depends_on:
+      - backend
