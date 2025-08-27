@@ -5,14 +5,35 @@ services:
     build: ./banking-app-using-spring-boot
     container_name: banking-backend
     ports:
-      - "8080:8080"   # expose backend to host
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "8080:8080"
+    depends_on:
+      - db  # Make backend wait for the database to be ready
+    environment:
+      # Pass the database connection details to Spring Boot
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/mybank
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=qwer1234
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
 
   frontend:
     build: ./banking-frontend
     container_name: banking-frontend
     ports:
-      - "80:80"       # map frontend to host
+      - "3000:3000" # React apps usually run on port 3000
     depends_on:
       - backend
+
+  db:
+    image: mysql:8.0
+    container_name: banking-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: qwer1234
+      MYSQL_DATABASE: mybank
+      MYSQL_USER: root
+      MYSQL_PASSWORD: qwer1234
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
